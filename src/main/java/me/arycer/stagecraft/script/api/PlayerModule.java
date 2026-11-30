@@ -17,12 +17,13 @@ import org.luaj.vm2.LuaValue;
 
 import static me.arycer.stagecraft.script.api.StageModule.function;
 
-/** {@code player}, {@code inventory}, {@code fly}, {@code use} and {@code attack}. */
+/** {@code player}, {@code inventory}, {@code tab_list}, {@code fly}, {@code use} and {@code attack}. */
 public final class PlayerModule implements StageModule {
     @Override
     public void install(LuaTable stage, ScriptContext context) {
         stage.set("player", function(a -> context.onClientGet(() -> player(context.client()))));
         stage.set("inventory", function(a -> context.onClientGet(() -> inventory(context.client()))));
+        stage.set("tab_list", function(a -> context.onClientGet(() -> tabList(context.client()))));
         stage.set("target", function(a -> context.onClientGet(() -> LuaValue.valueOf(describe(context.client().crosshairTarget)))));
         stage.set("use", function(a -> {
             context.onClient(() -> use(context.client()));
@@ -143,6 +144,28 @@ public final class PlayerModule implements StageModule {
             item.set("id", Registries.ITEM.getId(stack.getItem()).toString());
             item.set("count", stack.getCount());
             list.set(++n, item);
+        }
+        return list;
+    }
+
+    /**
+     * The tab list as the client would draw it now, sorted by name: {@code {name, uuid, text, display}}. {@code text} is
+     * the drawn name (with what mods add to it); {@code display}, the name the server sent, or nil.
+     */
+    private static LuaValue tabList(MinecraftClient client) {
+        var handler = client.getNetworkHandler();
+        if (handler == null) throw new IllegalStateException("Not connected");
+        var entries = new java.util.ArrayList<>(handler.getPlayerList());
+        entries.sort(java.util.Comparator.comparing(entry -> entry.getProfile().getName(), String.CASE_INSENSITIVE_ORDER));
+        LuaTable list = new LuaTable();
+        int n = 0;
+        for (var entry : entries) {
+            LuaTable row = new LuaTable();
+            row.set("name", entry.getProfile().getName());
+            row.set("uuid", entry.getProfile().getId().toString());
+            row.set("text", client.inGameHud.getPlayerListHud().getPlayerName(entry).getString());
+            if (entry.getDisplayName() != null) row.set("display", entry.getDisplayName().getString());
+            list.set(++n, row);
         }
         return list;
     }

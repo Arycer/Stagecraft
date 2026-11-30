@@ -39,8 +39,23 @@ export class SessionReport {
             config: this.config, runs: this.runs, ...this.snapshot,
         };
         const file = path.join(this.dir, 'session.json');
-        fs.writeFileSync(file + '.tmp', JSON.stringify(document, null, 2));
-        fs.renameSync(file + '.tmp', file);
+        const text = JSON.stringify(document, null, 2);
+        fs.writeFileSync(file + '.tmp', text);
+        // On Windows the rename fails while something (an indexer, an antivirus, a reader) holds session.json open.
+        for (let attempt = 0; ; attempt++) {
+            try {
+                fs.renameSync(file + '.tmp', file);
+                return;
+            } catch (error) {
+                if (!['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) throw error;
+                if (attempt >= 5) {
+                    fs.writeFileSync(file, text);
+                    fs.rmSync(file + '.tmp', { force: true });
+                    return;
+                }
+                Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 * (attempt + 1));
+            }
+        }
     }
 
     addRun(outcome) {

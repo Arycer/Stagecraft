@@ -54,6 +54,7 @@ Para fortress, sitúate sobre el suelo y mira hacia la zona de construcción. El
 | `stage.poll_key(cmd, clave, segundos=30, intervalo=1)` | Igual, por clave; devuelve `{text, key, args}`. |
 | `stage.player()` | `{name, x, y, z, yaw, pitch, dimension, gamemode, health, food, flying, on_ground, selected_slot}`. |
 | `stage.inventory()` | Lista de `{slot, id, count}` de las ranuras no vacías (índices del inventario vanilla). |
+| `stage.tab_list()` | La lista TAB como la dibujaría el cliente, por nombre: `{name, uuid, text, display}`; `text` es el nombre dibujado (con lo que añadan los mods) y `display`, el que mandó el servidor (o nil). |
 | `stage.args` | Tabla de `/stagecraft run <nombre> … with clave=valor otra="con espacios"` (siempre strings). |
 | `require(nombre)` | Carga `scripts/lib/<a>/<b>.lua` para `require('a.b')`, una vez por ejecución; nada fuera de `lib/`. |
 
