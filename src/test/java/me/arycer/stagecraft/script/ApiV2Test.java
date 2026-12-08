@@ -99,4 +99,30 @@ class ApiV2Test {
         RunReport report = run("outside", "stage.step('ok', function() end)\nerror('late')", Map.of());
         assertTrue(report.junit().contains("tests=\"2\" failures=\"1\""), report.junit());
     }
+
+    @Test void interactionAndInputEntriesExistInTheSandbox() throws Exception {
+        RunReport report = run("inputs", """
+                for _, name in ipairs({'interact_entity_packet', 'interact_block_packet', 'set_input', 'sneak', 'use', 'attack', 'player'}) do
+                    assert(type(stage[name]) == 'function', name .. ' missing')
+                end
+                assert(stage.api_version == 2)
+                """, Map.of());
+        assertEquals("passed", report.json().get("status").getAsString(), report.json().toString());
+    }
+
+    @Test void unknownInputNamesAreRejectedWithTheValidList() throws Exception {
+        RunReport report = run("bad-input", """
+                local ok, err = pcall(stage.set_input, 'strafe')
+                assert(not ok, 'unknown input accepted')
+                err = tostring(err)
+                assert(err:find("Unknown input 'strafe'", 1, true), err)
+                assert(err:find('forward', 1, true) and err:find('attack', 1, true), err)
+                ok, err = pcall(stage.set_input)
+                assert(not ok)
+                -- a valid name is accepted by the validation and only then fails for lack of a client
+                ok, err = pcall(stage.set_input, 'forward', true)
+                assert(not ok and tostring(err):find('Not running in a Minecraft client', 1, true), tostring(err))
+                """, Map.of());
+        assertEquals("passed", report.json().get("status").getAsString(), report.json().toString());
+    }
 }

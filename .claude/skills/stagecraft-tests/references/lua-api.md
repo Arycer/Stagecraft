@@ -47,11 +47,15 @@ that matches moves the cursor past what it matched.
 | `stage.assert_dimension(id)` | Player's current dimension |
 | `stage.assert_block(dx, dy, dz, id)` | Block at origin + offset (chunk must be loaded on the client) |
 | `stage.assert_empty(x1,y1,z1, x2,y2,z2)` | Box of air relative to the origin, ≤ 100 000 blocks, loaded |
-| `stage.player()` | `{name, x, y, z, yaw, pitch, dimension, gamemode, health, food, flying, on_ground, selected_slot}` |
+| `stage.player()` | `{name, x, y, z, yaw, pitch, dimension, gamemode, health, food, flying, on_ground, selected_slot, mounted, vehicle_id, vehicle_type}` (+ `vehicle_uuid` when riding). Not riding: `mounted=false`, `vehicle_id=-1`, `vehicle_type="none"`; riding: the client entity's network id and its type id (`minecraft:boat`) |
 | `stage.inventory()` | `{ {slot, id, count}, … }` non-empty slots (vanilla indices) |
+| `stage.tab_list()` | The player list as the client would draw it, sorted by name: `{name, uuid, text, display}`. `text` includes client-side additions; `display` is the name sent by the server, or `nil`. Errors when not connected |
 | `stage.fly(bool=true)` | Toggle flying (the server must allow it: creative/spectator) |
-| `stage.sneak(bool=true)` | Holds (or releases) the sneak key; wait a moment before `stage.use()` so the server knows. Opening a screen releases it |
+| `stage.sneak(bool=true)` | Holds (or releases) the sneak key (same as `stage.set_input('sneak', bool)`); wait a moment before `stage.use()` so the server knows. Opening a screen releases it |
+| `stage.set_input(name, pressed=true)` | Holds/releases a game key: `forward`, `back`, `left`, `right`, `jump`, `sneak`, `sprint`, `use`, `attack`. An unknown name errors with the valid list. Keys still held are released automatically when the run ends (pass, fail or cancel); opening a screen releases them. Use it to drive vehicles or walk over several ticks (`stage.set_input('forward')`, `stage.wait(2)`, `stage.set_input('forward', false)`) |
 | `stage.use()` | Right-click in the world with the main hand: entity interact (at location, then plain), block use, then item use — like `doItemUse`. Errors when nothing is used |
+| `stage.interact_entity_packet(at=false)` | **Test helper that forces the packet**: needs an entity under the crosshair and sends the vanilla `PlayerInteractEntityC2SPacket` (`interact`, or `interactAt` when `at=true`) even if the local prediction is PASS. Does not call `UseEntityCallback` or any client-side mod logic — only the server sees it. Use for server-only interactions (taming, mounting, capture) when `stage.use()` fails with `Nothing was used` |
+| `stage.interact_block_packet()` | **Test helper**: needs a block under the crosshair and sends `PlayerInteractBlockC2SPacket` with a valid sequence through `ClientPlayerInteractionManager#interactBlock` (also predicts locally; the packet is always sent inside the world border). The local result is ignored |
 | `stage.attack()` | Left-click the entity under the crosshair — like `doAttack`. Errors when the crosshair is not on an entity |
 
 ## Screens (GUI)

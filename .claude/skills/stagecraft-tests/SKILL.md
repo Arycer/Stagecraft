@@ -59,6 +59,7 @@ end-to-end path.
   N clients: everyone signals `x` and waits for `x` N times.
 - **Clean up even on failure**: wrap the steps in `pcall`, clean up, then rethrow (templates do this). Use
   `stage.run_id` in every id and path you create so runs never collide.
+- **Real clicks vs forced packets**: `stage.use()` is the real right-click and errors (`Nothing was used`) when the client's own prediction returns PASS, which is common for server-only interactions (taming, mounts, capture). For those use `stage.interact_entity_packet(at)` / `stage.interact_block_packet()` — they force the C2S packet and skip client-side mod callbacks, so use them to test the server module, not the client-side reaction. Drive vehicles and movement with `stage.set_input('forward')` etc. (released automatically at run end) and assert with `stage.player().mounted/vehicle_id/vehicle_type`.
 - **Don't build on occupied ground**: `stage.assert_empty(...)` before placing, relative to `stage.origin`.
 - **Screens**: vanilla screens are matched by `kind` (`GameMenuScreen`, `ChatScreen`…) because production class
   names are `class_xxx`; mod screens keep their class name. Custom-drawn GUIs (GUI Library) have no widgets —

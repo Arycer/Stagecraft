@@ -42,7 +42,10 @@ Para fortress, sitúate sobre el suelo y mira hacia la zona de construcción. El
 | `stage.assert_block(x,y,z,id)` | Comprueba un bloque por desplazamiento respecto al origen; exige chunk cargado en el cliente. |
 | `stage.assert_empty(x1,y1,z1,x2,y2,z2)` | Comprueba una caja vacía y cargada, máximo 100000 bloques. Es una comprobación previa, no un bloqueo frente a ediciones simultáneas de otros jugadores. |
 | `stage.fly(true/false)` | Activa/desactiva vuelo si el servidor ya lo permite. |
-| `stage.sneak(true/false)` | Mantiene o suelta la tecla de agacharse (para shift + clic con `stage.use()`). Abrir una pantalla la suelta. |
+| `stage.sneak(true/false)` | Mantiene o suelta la tecla de agacharse (para shift + clic con `stage.use()`); equivale a `stage.set_input('sneak', …)`. Abrir una pantalla la suelta. |
+| `stage.set_input(nombre, pressed=true)` | Mantiene o suelta una tecla de juego: `forward`, `back`, `left`, `right`, `jump`, `sneak`, `sprint`, `use`, `attack` (otro nombre falla con la lista válida). Sirve para conducir o caminar durante varios ticks. Todas las teclas que la ejecución sigue manteniendo se sueltan al terminar, también si falla o se cancela; abrir una pantalla las suelta. |
+| `stage.interact_entity_packet(at=false)` | Helper de test: exige una entidad bajo el crosshair y envía directamente `PlayerInteractEntityC2SPacket` (`interact`, o `interactAt` con `at=true`), aunque la predicción local de vanilla devuelva PASS. **Fuerza el paquete**: no llama a `UseEntityCallback` ni a la lógica local de mods, solo el servidor ve la interacción. Úsalo para probar taming/montura/captura server-only; `stage.use()` sigue siendo el clic real. |
+| `stage.interact_block_packet()` | Helper de test: exige un bloque bajo el crosshair y envía `PlayerInteractBlockC2SPacket` con secuencia válida vía `ClientPlayerInteractionManager#interactBlock` (que además predice en local y siempre envía el paquete dentro del borde del mundo); ignora el resultado local. |
 | `stage.log(texto)` | Progreso en chat, consola e informe. |
 | `stage.origin` | Posición, dimensión y orientación guardadas: `x`, `y`, `z`, `dimension`, `yaw`, `pitch`. |
 | `stage.run_id` | Identificador único de la ejecución para generar rutas e IDs. |
@@ -52,7 +55,7 @@ Para fortress, sitúate sobre el suelo y mira hacia la zona de construcción. El
 | `stage.expect_key(clave, segundos=15)` | Como `expect_chat`, pero por clave de traducción (`chat.instanced.…`, `command.unknown.command`): no depende del idioma. Devuelve `{text, key, args}`; busca también en argumentos y hermanos del mensaje. |
 | `stage.poll(cmd, regex, segundos=30, intervalo=1)` | Reenvía `cmd` cada intervalo hasta que una respuesta coincide; devuelve el texto. |
 | `stage.poll_key(cmd, clave, segundos=30, intervalo=1)` | Igual, por clave; devuelve `{text, key, args}`. |
-| `stage.player()` | `{name, x, y, z, yaw, pitch, dimension, gamemode, health, food, flying, on_ground, selected_slot}`. |
+| `stage.player()` | `{name, x, y, z, yaw, pitch, dimension, gamemode, health, food, flying, on_ground, selected_slot, mounted, vehicle_id, vehicle_type}` y, si va montado, `vehicle_uuid`. Sin vehículo: `mounted=false`, `vehicle_id=-1`, `vehicle_type="none"`; montado: id de red de la entidad cliente y su id de tipo (`minecraft:boat`). |
 | `stage.inventory()` | Lista de `{slot, id, count}` de las ranuras no vacías (índices del inventario vanilla). |
 | `stage.tab_list()` | La lista TAB como la dibujaría el cliente, por nombre: `{name, uuid, text, display}`; `text` es el nombre dibujado (con lo que añadan los mods) y `display`, el que mandó el servidor (o nil). |
 | `stage.args` | Tabla de `/stagecraft run <nombre> … with clave=valor otra="con espacios"` (siempre strings). |
