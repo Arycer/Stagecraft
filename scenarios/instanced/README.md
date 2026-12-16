@@ -57,6 +57,7 @@ Los originales llevan prefijo `instanced.` y sufijo `.e2e.mjs`, salvo los constr
 | `admin` | A | Subida local, carpetas, renombrado, pool, nivel, pregen, jugar, ajustes y borrado en uso |
 | `settings-reset` | A | Botón ↺ de cada ajuste global: restablece solo su campo y se guarda el predeterminado (sin `pos`) |
 | `cleanup` | A | «Al liberar» del editor escribe `session.cleanup`, filas de limpieza en ajustes, F8 cuenta y resalta los bloques cambiados, liberar los restaura y el historial lo muestra |
+| `lives` | A | Vidas por nivel y checkpoints (Instanced F6) con dos inicios (I1): con vidas restantes se reaparece en el inicio sorteado y, tras alcanzar un checkpoint, en él; la última vida saca de la instancia. Nivel propio `stagecraft:lives_<id>`, se borra al terminar |
 | `lang` | A, en_us | 7 pestañas, formulario/postproceso, 8 editores, HUD y chat sin claves crudas |
 | `tpa` | A, B | TPA, TPHere y homes bloqueados al cruzar límites de instancia |
 | `rejoin` | A, B | Liberar la instancia de A desconectado, reconectar y volver a entrar |
